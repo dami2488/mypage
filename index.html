@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>둥이버거 | 홈</title>
+    <style>
+        /* 공통 리셋 및 폰트 */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif; }
+        body { color: #333333; background-color: #ffffff; line-height: 1.6; letter-spacing: -0.5px; }
+        a { text-decoration: none; color: inherit; }
+
+        /* --- 상단 헤더 --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 70px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 40px;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            z-index: 10000; transition: all 0.3s ease;
+        }
+        .logo { font-size: 22px; font-weight: 700; color: #222222; cursor: pointer; }
+        .nav-links { display: flex; list-style: none; gap: 35px; }
+        .nav-links li a { font-size: 15px; font-weight: 500; color: #555555; transition: color 0.2s ease; }
+        .nav-links li a.active, .nav-links li a:hover { color: #ff5e00; font-weight: 700; }
+
+        /* --- 메인 배너 --- */
+        .hero-section {
+            width: 100%; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=2000&auto=format&fit=crop') no-repeat center center/cover;
+            color: #ffffff; padding: 0 20px;
+        }
+        .hero-section h1 { font-size: 48px; font-weight: 800; margin-bottom: 20px; text-shadow: 0 2px 10px rgba(0,0,0,0.3); animation: fadeInUp 1s ease-out; }
+        .hero-section p { font-size: 18px; font-weight: 400; margin-bottom: 40px; opacity: 0.9; animation: fadeInUp 1.2s ease-out; }
+        .btn-primary { display: inline-block; background-color: #ff5e00; color: #ffffff; padding: 16px 45px; font-size: 16px; font-weight: 600; border-radius: 50px; transition: all 0.3s ease; animation: fadeInUp 1.4s ease-out; }
+        .btn-primary:hover { background-color: #e05300; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 94, 0, 0.3); }
+
+        /* --- 브랜드 스토리 --- */
+        .story-section { padding: 120px 20px; text-align: center; max-width: 800px; margin: 0 auto; }
+        .section-title { font-size: 32px; font-weight: 700; color: #111111; margin-bottom: 20px; }
+        .section-desc { font-size: 16px; color: #666666; line-height: 1.8; font-weight: 300; }
+
+        /* --- 메뉴 섹션 레이아웃 --- */
+        .preview-section { padding: 100px 20px; background-color: #fcfcfc; }
+        .preview-container { max-width: 1200px; margin: 0 auto; }
+        .preview-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
+        .btn-more { font-size: 14px; font-weight: 500; color: #888888; border-bottom: 1px solid #cccccc; padding-bottom: 2px; transition: color 0.3s; }
+        .btn-more:hover { color: #111111; border-color: #111111; }
+        .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+
+        /* --- 메뉴 카드 UI --- */
+        /* [수정됨] cursor: pointer; 를 cursor: default; 로 변경하여 손가락 모양이 나오지 않게 수정했습니다. */
+        .menu-card { background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: transform 0.3s; cursor: default; border: 1px solid rgba(0,0,0,0.03); }
+        .menu-card:hover { transform: translateY(-8px); }
+        .card-img-box { position: relative; width: 100%; padding-top: 100%; background-color: #f7f7f7; overflow: hidden; border-bottom: 1px solid rgba(0,0,0,0.03); }
+        .card-img-box img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .menu-card:hover .card-img-box img { transform: scale(1.03); }
+        .card-info { padding: 20px 15px; text-align: center; }
+        .card-info h3 { font-size: 17px; margin-bottom: 6px; color: #222; font-weight: 600; }
+        .card-info p { font-size: 16px; font-weight: 700; color: #ff5e00; }
+
+        /* --- 푸터 --- */
+        footer { background-color: #fafafa; border-top: 1px solid #eeeeee; padding: 50px 40px; color: #666666; font-size: 13px; line-height: 2; }
+        .footer-container { max-width: 1200px; margin: 0 auto; }
+        .footer-brand { font-size: 16px; font-weight: 700; color: #333333; margin-bottom: 15px; }
+        .footer-links { margin-bottom: 15px; }
+        .footer-links a { margin-right: 20px; color: #444444; font-weight: 500; cursor: pointer; }
+        
+        /* --- 팝업(모달) 스타일 --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: none; justify-content: center; align-items: center;
+            z-index: 10001; /* 헤더보다 높게 설정 */
+        }
+        .modal-content {
+            background-color: #faf5eb; /* 따뜻한 베이지 톤 배경 */
+            width: 90%; max-width: 500px; max-height: 85vh;
+            border-radius: 12px; display: flex; flex-direction: column;
+            overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.3s ease-out;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 20px 15px 20px;
+        }
+        .modal-header h2 { font-size: 18px; color: #3e2b2c; margin: 0; font-weight: 700; }
+        .close-btn { font-size: 28px; color: #3e2b2c; cursor: pointer; background: none; border: none; line-height: 1; padding: 0; }
+        .modal-body {
+            padding: 20px; overflow-y: auto; flex-grow: 1;
+            font-size: 13px; color: #555; line-height: 1.6; background-color: #ffffff;
+            margin: 0 20px; border: 1px solid #e0d6c8; border-radius: 6px;
+            height: 350px;
+        }
+        .modal-body h3 { font-size: 14px; margin-top: 15px; margin-bottom: 5px; color: #222; }
+        .modal-body h3:first-child { margin-top: 0; }
+        .modal-footer { padding: 20px; text-align: center; }
+        .btn-confirm {
+            background-color: #3e2b2c; color: #fff; border: none;
+            padding: 14px 60px; font-size: 15px; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: background-color 0.2s;
+        }
+        .btn-confirm:hover { background-color: #2a1d1e; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 반응형 */
+        @media screen and (max-width: 992px) { .menu-grid { grid-template-columns: repeat(2, 1fr); } .hero-section h1 { font-size: 36px; } }
+        @media screen and (max-width: 600px) {
+            header { padding: 0 20px; } .nav-links { gap: 15px; } .nav-links li a { font-size: 14px; }
+            .hero-section h1 { font-size: 28px; } .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+            .preview-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .modal-content { width: 95%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="location.href='index.html'">둥이버거</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">홈</a></li>
+            <li><a href="menu-intro.html">메뉴소개</a></li>
+            <li><a href="store-info.html">매장안내</a></li>
+        </ul>
+    </header>
+
+    <section class="hero-section">
+        <h1>제주의 신선함을 담은 한 입</h1>
+        <p>매일 아침 직접 준비하는 로컬 식재료와 수제 패티의 조화</p>
+        <a href="menu-intro.html" class="btn-primary">전체 메뉴 보기</a>
+    </section>
+
+    <section class="story-section">
+        <h2 class="section-title">자연이 주는 건강한 맛, 둥이버거</h2>
+        <p class="section-desc">
+            단순한 패스트푸드를 넘어 든든하고 건강한 한 끼를 대접합니다.<br>
+            제주 지역 농가와 상생하며 당일 공수한 가장 신선한 채소만을 고집합니다.<br>
+            한 입 베어 무는 순간 퍼지는 풍부한 육즙과 신선함을 직접 경험해 보세요.
+        </p>
+    </section>
+
+    <section class="preview-section">
+        <div class="preview-container">
+            <div class="preview-header">
+                <h2 class="section-title" style="margin-bottom:0;">Signature Menu</h2>
+                <a href="menu-intro.html" class="btn-more">메뉴 더보기 +</a>
+            </div>
+            
+            <div class="menu-grid">
+                <div class="menu-card" onclick="location.href='menu-intro.html'">
+                    <div class="card-img-box">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=800" alt="둥이 클래식 버거">
+                    </div>
+                    <div class="card-info">
+                        <h3>둥이 클래식 버거</h3>
+                        <p>12,000원</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="location.href='menu-intro.html'">
+                    <div class="card-img-box">
+                        <img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?q=80&w=800" alt="제주 흑돼지 버거">
+                    </div>
+                    <div class="card-info">
+                        <h3>제주 흑돼지 버거</h3>
+                        <p>15,000원</p>
+                    </div>
+                </div>
+
+                <div class="menu-card" onclick="location.href='menu-intro.html'">
+                    <div class="card-img-box">
+                        <img src="치킨버거이미지.jpg" alt="한라봉 치킨 버거">
+                    </div>
+                    <div class="card-info">
+                        <h3>한라봉 치킨 버거</h3>
+                        <p>13,000원</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-brand">둥이버거</div>
+            <div class="footer-links">
+                <a onclick="openModal('termsModal')">이용약관</a>
+                <a onclick="openModal('privacyModal')">개인정보처리방침</a>
+            </div>
+            <div class="footer-info">
+                <p>대표자 이메일: dami2488@naver.com</p>
+                <p>© 2026 둥이버거. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="termsModal" class="modal-overlay" onclick="closeOutside(event, 'termsModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>서비스 이용약관</h2>
+                <button class="close-btn" onclick="closeModal('termsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>제 1장 총칙</h3>
+                <h3>제 1조 (목적)</h3>
+                <p>본 약관은 둥이버거(이하 "회사"라 함)가 제공하는 인터넷 사이트 및 스마트폰 기기 등을 통해 제공되는 서비스의 이용과 관련하여 회사와 이용자의 권리, 의무 및 책임사항을 규정함을 목적으로 합니다.</p>
+                
+                <h3>제 2조 (약관의 효력과 변경)</h3>
+                <p>① 회사는 본 약관의 내용을 이용자가 쉽게 알 수 있도록 사이트 초기 화면에 게시합니다.<br>
+                ② 회사는 관련 법령을 위배하지 않는 범위에서 본 약관을 개정할 수 있으며, 변경된 약관은 공지사항을 통해 고지합니다.</p>
+                
+                <h3>제 3조 (서비스의 제공 및 변경)</h3>
+                <p>① 회사는 이용자에게 메뉴 정보 제공, 매장 위치 안내 등의 서비스를 제공합니다.<br>
+                ② 회사는 업무상 또는 기술상 장애 등 기타 불가피한 사유가 발생한 경우 서비스의 일부 또는 전부를 일시적으로 중단할 수 있습니다.</p>
+                <br><br>
+                <p>※ 위 내용은 가상의 이용약관 예시입니다.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-confirm" onclick="closeModal('termsModal')">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="privacyModal" class="modal-overlay" onclick="closeOutside(event, 'privacyModal')">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>개인정보처리방침</h2>
+                <button class="close-btn" onclick="closeModal('privacyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>1. 개인정보의 수집 및 이용 목적</h3>
+                <p>회사는 다음의 목적을 위하여 개인정보를 처리합니다. 처리하고 있는 개인정보는 다음의 목적 이외의 용도로는 이용되지 않으며, 이용 목적이 변경되는 경우에는 별도의 동의를 받는 등 필요한 조치를 이행할 예정입니다.<br>
+                - 고객 문의 사항 확인 및 답변 제공<br>
+                - 신규 서비스(제품) 개발 및 맞춤 서비스 제공</p>
+
+                <h3>2. 수집하는 개인정보의 항목</h3>
+                <p>회사는 고객 문의 처리를 위해 아래와 같은 최소한의 개인정보를 수집하고 있습니다.<br>
+                - 필수항목 : 이름, 이메일 주소</p>
+
+                <h3>3. 개인정보의 보유 및 이용기간</h3>
+                <p>원칙적으로, 개인정보 수집 및 이용 목적이 달성된 후에는 해당 정보를 지체 없이 파기합니다. 단, 관계법령의 규정에 의하여 보존할 필요가 있는 경우 일정 기간 보관합니다.</p>
+                <br><br>
+                <p>※ 위 내용은 가상의 개인정보처리방침 예시입니다.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-confirm" onclick="closeModal('privacyModal')">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // 팝업 떴을 때 뒤에 스크롤 방지
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto'; // 스크롤 다시 허용
+        }
+
+        // 팝업창 바깥의 어두운 배경을 클릭하면 팝업이 닫히는 기능
+        function closeOutside(event, modalId) {
+            if (event.target.id === modalId) {
+                closeModal(modalId);
+            }
+        }
+    </script>
+
+</body>
+</html>
